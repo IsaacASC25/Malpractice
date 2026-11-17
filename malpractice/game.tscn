@@ -1,3 +1,29 @@
 [gd_scene format=3 uid="uid://dsev132p0koq4"]
 
+[ext_resource type="Texture2D" uid="uid://cehqt0iqd2p7v" path="res://assets/textures/Chaos Monster/Background/Icon1.png" id="1_feb5d"]
+[ext_resource type="Texture2D" uid="uid://dbs0mv8853ifb" path="res://assets/textures/Homeless_1/Attack_1.png" id="2_fc0e3"]
+[ext_resource type="Texture2D" uid="uid://b1crmbyn02b6v" path="res://assets/textures/Chaos Monster/Transperent/Icon1.png" id="3_7jktm"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mmisi"]
+
 [node name="Game" type="Node2D" unique_id=972418798]
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=811886267]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=206964187]
+sprite_frames = SubResource("SpriteFrames_mmisi")
+
+[node name="Icon1" type="Sprite2D" parent="." unique_id=1806787718]
+position = Vector2(307.75, 166)
+scale = Vector2(6.953125, 3.8124995)
+texture = ExtResource("1_feb5d")
+
+[node name="Attack1" type="Sprite2D" parent="." unique_id=486081990]
+position = Vector2(311, 277)
+scale = Vector2(1.384375, 1.6796875)
+texture = ExtResource("2_fc0e3")
+
+[node name="Icon2" type="Sprite2D" parent="." unique_id=199445443]
+position = Vector2(349, 3)
+scale = Vector2(7.25, 6.65625)
+texture = ExtResource("3_7jktm")
