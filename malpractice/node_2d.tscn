@@ -1,3 +1,3 @@
 [gd_scene format=3 uid="uid://be5658pua2j2w"]
 
-[node name="Node2D" type="Node2D" unique_id=1180039244]
+[node name="Game" type="Node2D" unique_id=1180039244]
