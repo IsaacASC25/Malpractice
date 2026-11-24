@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xum7xlf6jpyk"
-path="res://.godot/imported/Idle_2.png-3d3ac3d5b8301ae980261d8dfaac090e.ctex"
+path="res://.godot/imported/Idle_2.png-6817f1958770500a8410b5851b06a738.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/Homeless_1/Idle_2.png"
-dest_files=["res://.godot/imported/Idle_2.png-3d3ac3d5b8301ae980261d8dfaac090e.ctex"]
+source_file="res://assets/textures/Homelessman/Idle_2.png"
+dest_files=["res://.godot/imported/Idle_2.png-6817f1958770500a8410b5851b06a738.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://byhlv67ha5e1w"
-path="res://.godot/imported/Run.png-9b83d00adad50619c4ded47792372316.ctex"
+path="res://.godot/imported/Run.png-55050207db958c07b41ea3d1d9830515.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/Homeless_1/Run.png"
-dest_files=["res://.godot/imported/Run.png-9b83d00adad50619c4ded47792372316.ctex"]
+source_file="res://assets/textures/Homelessman/Run.png"
+dest_files=["res://.godot/imported/Run.png-55050207db958c07b41ea3d1d9830515.ctex"]
 
 [params]
 

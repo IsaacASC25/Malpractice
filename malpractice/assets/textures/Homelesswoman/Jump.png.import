@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://beigqil16b0ta"
-path="res://.godot/imported/Jump.png-82420fd0743a20609848b30ddd94720d.ctex"
+path="res://.godot/imported/Jump.png-180835bcedadc946f0ce1d26c38db7ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/Homeless_2/Jump.png"
-dest_files=["res://.godot/imported/Jump.png-82420fd0743a20609848b30ddd94720d.ctex"]
+source_file="res://assets/textures/Homelesswoman/Jump.png"
+dest_files=["res://.godot/imported/Jump.png-180835bcedadc946f0ce1d26c38db7ef.ctex"]
 
 [params]
 

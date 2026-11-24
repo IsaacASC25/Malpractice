@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://48716joc802r"
-path="res://.godot/imported/Attack.png-b8a45a0be35b2430abb9dae15cd76b92.ctex"
+path="res://.godot/imported/Attack.png-c9d26555bc321873168b6be14ef21350.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/Homeless_2/Attack.png"
-dest_files=["res://.godot/imported/Attack.png-b8a45a0be35b2430abb9dae15cd76b92.ctex"]
+source_file="res://assets/textures/Homelesswoman/Attack.png"
+dest_files=["res://.godot/imported/Attack.png-c9d26555bc321873168b6be14ef21350.ctex"]
 
 [params]
 

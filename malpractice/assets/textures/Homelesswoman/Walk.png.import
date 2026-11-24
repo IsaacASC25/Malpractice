@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt3sj31umbd1a"
-path="res://.godot/imported/Walk.png-c3b139ddff7e1666462096f5acffbf17.ctex"
+path="res://.godot/imported/Walk.png-e0c1b28e86ac3c8af1fdb1b6deecb342.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/Homeless_2/Walk.png"
-dest_files=["res://.godot/imported/Walk.png-c3b139ddff7e1666462096f5acffbf17.ctex"]
+source_file="res://assets/textures/Homelesswoman/Walk.png"
+dest_files=["res://.godot/imported/Walk.png-e0c1b28e86ac3c8af1fdb1b6deecb342.ctex"]
 
 [params]
 
