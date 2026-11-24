@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://be5658pua2j2w"]
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_mmisi"]
+
 [node name="Node2D" type="Node2D" unique_id=1946152260]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=597728866]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1430670447]
+sprite_frames = SubResource("SpriteFrames_mmisi")
