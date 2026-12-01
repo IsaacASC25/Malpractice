@@ -1,31 +1,3 @@
 [gd_scene format=3 uid="uid://c8y2q4hluooqq"]
 
-[ext_resource type="PackedScene" uid="uid://hesmgnjktefd" path="res://assets/textures/Wild Zombie/wild_zombie.tscn" id="1_l8xim"]
 [ext_resource type="PackedScene" uid="uid://dlcdk8k8gtkog" path="res://assets/textures/Trader/trader.tscn" id="2_3qyej"]
-[ext_resource type="PackedScene" uid="uid://bypm16720xwh" path="res://assets/textures/Soldier/soldier.tscn" id="3_nb5t1"]
-[ext_resource type="PackedScene" uid="uid://c7yivgcvc2fb6" path="res://assets/textures/Gorgon/gorgon.tscn" id="4_x0asy"]
-[ext_resource type="PackedScene" uid="uid://b4jxy7uum87tp" path="res://assets/textures/Minotaur/minotaur.tscn" id="5_b45qy"]
-[ext_resource type="PackedScene" uid="uid://cci6asl3rt762" path="res://assets/textures/Orc_Shaman/orc_shaman.tscn" id="6_xyfex"]
-[ext_resource type="PackedScene" uid="uid://bt7ebysg0yioa" path="res://assets/textures/Plant/plant.tscn" id="7_7g7oy"]
-
-[node name="Node2D" type="Node2D" unique_id=130658364]
-
-[node name="Wild Zombie" parent="." unique_id=890385651 instance=ExtResource("1_l8xim")]
-position = Vector2(1010, 209)
-
-[node name="Trader" parent="." unique_id=204619739 instance=ExtResource("2_3qyej")]
-
-[node name="Soldier" parent="." unique_id=1371629995 instance=ExtResource("3_nb5t1")]
-position = Vector2(578, 17)
-
-[node name="Gorgon" parent="." unique_id=973356839 instance=ExtResource("4_x0asy")]
-position = Vector2(911.99994, -114.000015)
-
-[node name="Minotaur" parent="." unique_id=1127126037 instance=ExtResource("5_b45qy")]
-position = Vector2(1055, 20)
-
-[node name="OrcShaman" parent="." unique_id=2033417014 instance=ExtResource("6_xyfex")]
-animation = &"Attack1"
-
-[node name="Plant" parent="." unique_id=1930793504 instance=ExtResource("7_7g7oy")]
-position = Vector2(596.5, 242.5)
