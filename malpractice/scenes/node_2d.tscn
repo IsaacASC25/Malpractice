@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://badqovsbs068b"]
+
+[ext_resource type="PackedScene" uid="uid://6wbc137nvweq" path="res://assets/Animation/Homelessman/homelessman.tscn" id="1_4dvvg"]
+[ext_resource type="PackedScene" uid="uid://dwlitnd3cud05" path="res://assets/Animation/Homelesswoman/homelesswomen.tscn" id="2_rnjyy"]
+
+[node name="Node2D" type="Node2D" unique_id=281774118]
+
+[node name="Homelessman" parent="." unique_id=510292875 instance=ExtResource("1_4dvvg")]
+
+[node name="Homelesswomen" parent="." unique_id=1813806183 instance=ExtResource("2_rnjyy")]
