@@ -8,3 +8,4 @@
 [node name="Homelessman" parent="." unique_id=510292875 instance=ExtResource("1_4dvvg")]
 
 [node name="Homelesswomen" parent="." unique_id=1813806183 instance=ExtResource("2_rnjyy")]
+position = Vector2(199, 63)
