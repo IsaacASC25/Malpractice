@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bqgfru2rmwxnw" path="res://assets/Background/Malpractise Map.jpg" id="1_yj5sm"]
 [ext_resource type="PackedScene" uid="uid://bvfelmutnmxbi" path="res://assets/Characters/main_character.tscn" id="2_1br53"]
+[ext_resource type="PackedScene" uid="uid://c34dgumd2ws1p" path="res://assets/Characters/zombie.tscn" id="3_drmie"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1br53"]
 texture = ExtResource("1_yj5sm")
@@ -4257,5 +4258,8 @@ position = Vector2(105, -124)
 [node name="Camera2D" type="Camera2D" parent="Main Character" unique_id=1416259897]
 position = Vector2(18, 46)
 zoom = Vector2(1.5, 1.5)
+
+[node name="Zombie" parent="." unique_id=1114085939 instance=ExtResource("3_drmie")]
+position = Vector2(1054, -26)
 
 [editable path="Main Character"]

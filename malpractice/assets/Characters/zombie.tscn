@@ -297,11 +297,11 @@ frame_progress = 0.16558954
 position = Vector2(123, -54)
 shape = SubResource("CircleShape2D_mmisi")
 
-[node name="Detection Area" type="Area2D" parent="." unique_id=1189020416]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1189020416]
 collision_layer = 2
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Detection Area" unique_id=1909586204]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1909586204]
 position = Vector2(127, -52)
 shape = SubResource("CircleShape2D_cyjui")
 
@@ -314,5 +314,5 @@ shape = SubResource("CircleShape2D_4tx7j")
 [node name="Timer" type="Timer" parent="." unique_id=1199602562]
 one_shot = true
 
-[connection signal="body_entered" from="Detection Area" to="." method="_on_detection_area_body_entered"]
-[connection signal="body_exited" from="Detection Area" to="." method="_on_detection_area_body_exited"]
+[connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
+[connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_area_body_exited"]

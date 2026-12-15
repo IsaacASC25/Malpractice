@@ -7,21 +7,26 @@
 radius = 46.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_cyjui"]
-radius = 24.020824
+radius = 41.01219
 
 [node name="Main Character" type="CharacterBody2D" unique_id=1205962986]
 script = ExtResource("1_3yg6q")
 
 [node name="Main_Character_normal" parent="." unique_id=976888572 instance=ExtResource("2_4sbtq")]
+position = Vector2(17.999996, -10.500003)
+scale = Vector2(1.3913043, 1.2234042)
+animation = &"walk"
+frame = 7
+frame_progress = 0.23193279
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=367612349]
-position = Vector2(-11, -7)
+position = Vector2(29, -19)
 shape = SubResource("CircleShape2D_mmisi")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=796141647]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=1926954882]
-position = Vector2(20, -10)
+position = Vector2(80, -23)
 shape = SubResource("CircleShape2D_cyjui")
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=446349002]
