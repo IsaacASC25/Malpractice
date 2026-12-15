@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c34dgumd2ws1p"]
 
 [ext_resource type="Texture2D" uid="uid://ceabh7tlqrxtd" path="res://assets/Animation/Wild Zombie/Attack_1.png" id="1_70vs8"]
+[ext_resource type="Script" uid="uid://cxrnd1e8y51pj" path="res://assets/Characters/zombie.gd" id="1_72sak"]
 [ext_resource type="Texture2D" uid="uid://bnjj7a5lgxib6" path="res://assets/Animation/Wild Zombie/Attack_2.png" id="2_72sak"]
 [ext_resource type="Texture2D" uid="uid://7yckvjrewn1w" path="res://assets/Animation/Wild Zombie/Dead.png" id="3_x3wsi"]
 [ext_resource type="Texture2D" uid="uid://t2263xfyiqro" path="res://assets/Animation/Wild Zombie/Eating.png" id="4_dijsq"]
@@ -282,6 +283,7 @@ radius = 568.00354
 radius = 56.008926
 
 [node name="Zombie" type="CharacterBody2D" unique_id=1114085939]
+script = ExtResource("1_72sak")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1753600227]
 position = Vector2(117, -117)
