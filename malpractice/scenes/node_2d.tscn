@@ -404,9 +404,11 @@ animations = [{
 [node name="Node2D" type="Node2D" unique_id=281774118]
 
 [node name="Homelessman" parent="." unique_id=510292875 instance=ExtResource("1_4dvvg")]
+position = Vector2(38, 27)
+frame_progress = 0.39469987
 
 [node name="Homelesswomen" parent="." unique_id=1813806183 instance=ExtResource("2_rnjyy")]
-position = Vector2(199, 63)
+position = Vector2(130, 6)
 
 [node name="Main Character (Normal)" type="AnimatedSprite2D" parent="." unique_id=1879473696]
 sprite_frames = SubResource("SpriteFrames_mmisi")
