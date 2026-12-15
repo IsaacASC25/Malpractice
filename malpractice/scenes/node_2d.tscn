@@ -410,7 +410,7 @@ frame_progress = 0.39469987
 [node name="Homelesswomen" parent="." unique_id=1813806183 instance=ExtResource("2_rnjyy")]
 position = Vector2(130, 6)
 
-[node name="Main Character (Normal)" type="AnimatedSprite2D" parent="." unique_id=1879473696]
+[node name="Main_Character_normal" type="AnimatedSprite2D" parent="." unique_id=1879473696]
 sprite_frames = SubResource("SpriteFrames_mmisi")
 animation = &"Attack"
 

@@ -24,9 +24,10 @@ const MAX_HEALTH = 100
 const INVINCIBILITY_DURATION = 0.5
 const KNOCKBACK_FRICTION = 14.0
 
+@export var sprite: AnimatedSprite2D
+
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_timer: Timer = $AttackCooldown
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var health: int = MAX_HEALTH
 var facing_dir: float = 1.0
@@ -43,6 +44,11 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	if sprite == null:
+		sprite = get_node_or_null("AnimatedSprite2D")
+	if sprite == null:
+		sprite = get_node_or_null("Main_Character_normal/AnimatedSprite2D")
+
 	add_to_group("player")
 	health_changed.emit(health, MAX_HEALTH)
 
@@ -59,7 +65,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Handle crouch (only while grounded and not mid-attack/ability)
+	# Handle crouch
 	is_crouching = Input.is_action_pressed("crouch") and is_on_floor() and not is_action_locked
 
 	# Handle jump
@@ -95,7 +101,7 @@ func _physics_process(delta: float) -> void:
 	# Handle combat & special actions
 	if not is_action_locked:
 		if Input.is_action_just_pressed("basic attack") and can_attack:
-			_perform_attack("Attack", ATTACK_DAMAGE, ATTACK_KNOCKBACK, ATTACK_ACTIVE_TIME)
+			_perform_attack("attack", ATTACK_DAMAGE, ATTACK_KNOCKBACK, ATTACK_ACTIVE_TIME)
 		elif Input.is_action_just_pressed("ability") and can_use_ability:
 			_trigger_ability()
 		elif Input.is_action_just_pressed("ultimate") and can_use_ultimate:
@@ -108,13 +114,14 @@ func _set_facing(dir: float) -> void:
 	if dir == facing_dir:
 		return
 	facing_dir = dir
-	sprite.flip_h = (facing_dir < 0.0)
+	if sprite != null:
+		sprite.flip_h = (facing_dir < 0.0)
 	attack_area.position.x = abs(attack_area.position.x) * facing_dir
 
 
 func _trigger_ability() -> void:
 	can_use_ability = false
-	_perform_attack("Ability", ABILITY_DAMAGE, ABILITY_KNOCKBACK, 0.22)
+	_perform_attack("attack", ABILITY_DAMAGE, ABILITY_KNOCKBACK, 0.22)
 	await get_tree().create_timer(ABILITY_COOLDOWN).timeout
 	if is_instance_valid(self):
 		can_use_ability = true
@@ -122,7 +129,7 @@ func _trigger_ability() -> void:
 
 func _trigger_ultimate() -> void:
 	can_use_ultimate = false
-	_perform_attack("Ultimate", ULTIMATE_DAMAGE, ULTIMATE_KNOCKBACK, 0.3)
+	_perform_attack("attack", ULTIMATE_DAMAGE, ULTIMATE_KNOCKBACK, 0.3)
 	await get_tree().create_timer(ULTIMATE_COOLDOWN).timeout
 	if is_instance_valid(self):
 		can_use_ultimate = true
@@ -143,8 +150,7 @@ func _perform_attack(anim_name: String, dmg: int, kb: float, active_time: float)
 	if is_instance_valid(self):
 		attack_area.monitoring = false
 
-	# Wait for the one-shot animation to finish before returning to movement animations
-	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
 		await sprite.animation_finished
 
 	if is_instance_valid(self):
@@ -152,34 +158,21 @@ func _perform_attack(anim_name: String, dmg: int, kb: float, active_time: float)
 
 
 func _update_animation(direction: float) -> void:
-	if is_action_locked or is_dead or sprite.sprite_frames == null:
+	if is_action_locked or is_dead or sprite == null or sprite.sprite_frames == null:
 		return
 
-	if not is_on_floor():
-		if velocity.y < -10.0:
-			_play_anim("Jump")
-		elif velocity.y > 10.0 and sprite.sprite_frames.has_animation("Fall"):
-			_play_anim("Fall")
-		else:
-			_play_anim("Jump")
-	elif is_crouching:
-		if abs(direction) > 0.05 and sprite.sprite_frames.has_animation("CrouchWalk"):
-			_play_anim("CrouchWalk")
-		else:
-			_play_anim("Crouch")
+	if not is_on_floor() and abs(velocity.y) > 10.0:
+		_play_anim("jump")
 	elif abs(direction) > 0.05:
-		if Input.is_action_pressed("run") and sprite.sprite_frames.has_animation("Run"):
-			_play_anim("Run")
-		elif sprite.sprite_frames.has_animation("Walk"):
-			_play_anim("Walk")
-		else:
-			_play_anim("Run")
+		_play_anim("walk")
 	else:
-		_play_anim("Idle")
+		if sprite.animation == "walk":
+			sprite.pause()
+			sprite.frame = 0
 
 
 func _play_anim(anim_name: String) -> void:
-	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim_name):
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim_name):
 		return
 	if sprite.animation != anim_name or not sprite.is_playing():
 		sprite.play(anim_name)
@@ -210,20 +203,12 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 	if health <= 0:
 		_die()
 	else:
-		_play_hurt_and_invincibility()
+		_start_invincibility()
 
 
-func _play_hurt_and_invincibility() -> void:
+func _start_invincibility() -> void:
 	is_invincible = true
 	modulate.a = 0.5
-
-	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("Hurt") and not is_action_locked:
-		is_action_locked = true
-		_play_anim("Hurt")
-		await sprite.animation_finished
-		if is_instance_valid(self):
-			is_action_locked = false
-
 	await get_tree().create_timer(INVINCIBILITY_DURATION).timeout
 	if is_instance_valid(self):
 		modulate.a = 1.0
@@ -235,8 +220,8 @@ func _die() -> void:
 	is_action_locked = true
 	died.emit()
 
-	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("Death"):
-		_play_anim("Death")
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("dead"):
+		_play_anim("dead")
 		await sprite.animation_finished
 
 	if is_instance_valid(self):
