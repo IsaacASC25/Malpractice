@@ -15,7 +15,6 @@ script = ExtResource("1_3yg6q")
 [node name="Main_Character_normal" parent="." unique_id=976888572 instance=ExtResource("2_4sbtq")]
 position = Vector2(17.999996, -10.500003)
 scale = Vector2(1.3913043, 1.2234042)
-animation = &"walk"
 frame = 7
 frame_progress = 0.23193279
 

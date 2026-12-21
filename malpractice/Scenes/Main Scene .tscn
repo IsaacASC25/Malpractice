@@ -11,5 +11,5 @@
 [node name="TileMap" parent="." unique_id=1043018367 instance=ExtResource("2_bcg6w")]
 position = Vector2(6000, 0)
 
-[node name="Beginning Cutscene" type="Node2D" parent="." unique_id=186385819]
+[node name="Beginning Cutscene2" type="CanvasLayer" parent="." unique_id=1476441631]
 script = ExtResource("3_hmtus")

@@ -24,6 +24,9 @@ const MAX_HEALTH = 100
 const INVINCIBILITY_DURATION = 0.5
 const KNOCKBACK_FRICTION = 14.0
 
+# ---- Run animation speed ----
+const RUN_ANIM_FPS_BONUS := 8.0
+
 # ---- Interaction / Teleport ----
 const INTERACT_POSITION := Vector2(4180.0, 0.0)
 const INTERACT_DESTINATION := Vector2(6100.0, 0.0)
@@ -51,13 +54,28 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 var interact_prompt: Label
 var can_interact: bool = false
 
+var _anim_lookup: Dictionary = {}
+var _base_walk_fps: float = 10.0
+
 
 func _ready() -> void:
 	if sprite == null:
 		sprite = find_child("Main_Character_normal", true, false) as AnimatedSprite2D
 
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("attack"):
-		sprite.sprite_frames.set_animation_loop("attack", false)
+	_build_anim_lookup()
+
+	if sprite != null and sprite.sprite_frames != null:
+		var attack_anim := _resolve_anim("attack")
+		if attack_anim != "":
+			sprite.sprite_frames.set_animation_loop(attack_anim, false)
+		var walk_anim := _resolve_anim("walk")
+		if walk_anim != "":
+			sprite.sprite_frames.set_animation_loop(walk_anim, true)
+			_base_walk_fps = max(sprite.sprite_frames.get_animation_speed(walk_anim), 1.0)
+		var idle_anim := _get_idle_anim()
+		if idle_anim != "":
+			sprite.sprite_frames.set_animation_loop(idle_anim, true)
+
 	add_to_group("player")
 	health_bar = HealthBar.new()
 	health_bar.offset = Vector2(-20, -100)
@@ -73,16 +91,47 @@ func _ready() -> void:
 		push_warning("Player sprite not found. Assign it in the Inspector.")
 	elif sprite.sprite_frames != null:
 		for a in ["walk", "jump", "attack", "dead"]:
-			if not sprite.sprite_frames.has_animation(a):
+			if _resolve_anim(a) == "":
 				push_warning("Missing animation: " + a)
 
 	# ---- Create the interaction popup label ----
 	interact_prompt = Label.new()
 	interact_prompt.text = "Press E to interact"
-	interact_prompt.top_level = true          # lives in world space, not parented to player transform
+	interact_prompt.top_level = true
 	interact_prompt.position = INTERACT_POSITION - Vector2(60, 30)
 	interact_prompt.visible = false
 	add_child(interact_prompt)
+
+
+func _build_anim_lookup() -> void:
+	_anim_lookup.clear()
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	for a in sprite.sprite_frames.get_animation_names():
+		_anim_lookup[a.to_lower()] = a
+
+
+func _resolve_anim(requested: String) -> String:
+	if _anim_lookup.is_empty():
+		_build_anim_lookup()
+	var key := requested.to_lower()
+	if _anim_lookup.has(key):
+		return _anim_lookup[key]
+	for k in _anim_lookup.keys():
+		if k.begins_with(key) or key.begins_with(k):
+			return _anim_lookup[k]
+	return ""
+
+
+func _get_idle_anim() -> String:
+	var a := _resolve_anim("idle")
+	if a != "":
+		return a
+	for alias in ["stand", "still", "default"]:
+		a = _resolve_anim(alias)
+		if a != "":
+			return a
+	return ""
 
 
 func _physics_process(delta: float) -> void:
@@ -102,7 +151,7 @@ func _physics_process(delta: float) -> void:
 
 	# Get left/right input
 	var direction := Input.get_axis("move_left", "move_right")
-	if direction != 0.0 and not is_action_locked:
+	if direction != 0.0:
 		_set_facing(sign(direction))
 
 	# Choose speed based on crouch / run / walk
@@ -112,7 +161,8 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_pressed("run"):
 		move_speed = RUN_SPEED
 
-	if direction != 0.0 and not is_action_locked:
+	# Allow horizontal movement while punching/attacking
+	if direction != 0.0:
 		velocity.x = direction * move_speed
 	else:
 		velocity.x = 0.0
@@ -158,7 +208,6 @@ func _teleport_to_destination() -> void:
 	global_position = INTERACT_DESTINATION
 	velocity = Vector2.ZERO
 	knockback_velocity = Vector2.ZERO
-	# snap the camera without any weird interpolation if you have smoothing
 	var cam := get_node_or_null("Camera2D")
 	if cam != null:
 		cam.reset_smoothing()
@@ -195,7 +244,12 @@ func _perform_attack(anim_name: String, dmg: int, kb: float, active_time: float)
 	attack_timer.start()
 	attack_area.monitoring = true
 
-	_play_anim(anim_name)
+	if sprite != null:
+		sprite.speed_scale = 1.0
+
+	var resolved := _resolve_anim(anim_name)
+	if resolved != "":
+		_play_anim(resolved)
 
 	for body in attack_area.get_overlapping_bodies():
 		_hit_target(body, dmg, kb)
@@ -206,7 +260,7 @@ func _perform_attack(anim_name: String, dmg: int, kb: float, active_time: float)
 	attack_area.monitoring = false
 
 	var waited := 0.0
-	while sprite != null and sprite.is_playing() and sprite.animation == anim_name and waited < 1.0:
+	while sprite != null and sprite.is_playing() and sprite.animation == resolved and waited < 1.0:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 
@@ -215,29 +269,48 @@ func _perform_attack(anim_name: String, dmg: int, kb: float, active_time: float)
 
 
 func _update_animation(direction: float) -> void:
-	if is_action_locked or is_dead or sprite == null or sprite.sprite_frames == null:
+	if sprite == null or sprite.sprite_frames == null:
+		return
+
+	if is_action_locked or is_dead:
+		sprite.speed_scale = 1.0
 		return
 
 	if not is_on_floor():
 		if abs(velocity.y) > 10.0:
+			sprite.speed_scale = 1.0
 			_play_anim("jump")
-
 	elif abs(direction) > 0.05:
 		_play_anim("walk")
-
-	else:
-		if sprite.sprite_frames.has_animation("idle"):
-			_play_anim("idle")
+		var is_running := Input.is_action_pressed("run") and not is_crouching
+		if is_running:
+			sprite.speed_scale = (_base_walk_fps + RUN_ANIM_FPS_BONUS) / _base_walk_fps
 		else:
-			sprite.stop()
-			sprite.frame = 0
+			sprite.speed_scale = 1.0
+	else:
+		sprite.speed_scale = 1.0
+		var idle_anim := _get_idle_anim()
+		if idle_anim != "":
+			_play_anim(idle_anim)
+		else:
+			var walk_anim := _resolve_anim("walk")
+			if walk_anim != "":
+				if sprite.animation != walk_anim:
+					sprite.play(walk_anim)
+				sprite.pause()
+				sprite.frame = 0
+			else:
+				sprite.pause()
 
 
 func _play_anim(anim_name: String) -> void:
-	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim_name):
+	if sprite == null or sprite.sprite_frames == null:
 		return
-	if sprite.animation != anim_name or not sprite.is_playing():
-		sprite.play(anim_name)
+	var resolved := _resolve_anim(anim_name)
+	if resolved == "":
+		return
+	if sprite.animation != resolved or not sprite.is_playing():
+		sprite.play(resolved)
 
 
 func _hit_target(target: Node2D, dmg: int = ATTACK_DAMAGE, kb: float = ATTACK_KNOCKBACK) -> void:
@@ -282,9 +355,13 @@ func _die() -> void:
 	is_action_locked = true
 	died.emit()
 
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("dead"):
-		sprite.sprite_frames.set_animation_loop("dead", false)
-		sprite.play("dead")
+	if sprite != null:
+		sprite.speed_scale = 1.0
+
+	var dead_anim := _resolve_anim("dead")
+	if sprite != null and sprite.sprite_frames != null and dead_anim != "":
+		sprite.sprite_frames.set_animation_loop(dead_anim, false)
+		sprite.play(dead_anim)
 
 		var waited := 0.0
 		while sprite.is_playing() and waited < 3.0:
