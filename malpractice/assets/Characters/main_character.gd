@@ -30,6 +30,7 @@ const KNOCKBACK_FRICTION = 14.0
 @onready var attack_timer: Timer = $AttackCooldown
 
 var health: int = MAX_HEALTH
+var health_bar: HealthBar
 var facing_dir: float = 1.0
 
 var can_attack: bool = true
@@ -49,6 +50,11 @@ func _ready() -> void:
 	if sprite == null:
 		sprite = find_child("Main_Character_normal", true, false) as AnimatedSprite2D
 	add_to_group("player")
+	health_bar = HealthBar.new()
+	health_bar.offset = Vector2(-20, -100)
+	add_child(health_bar)
+	health_bar.set_health(health, MAX_HEALTH)
+	health_changed.connect(health_bar.set_health)
 	health_changed.emit(health, MAX_HEALTH)
 
 	attack_area.monitoring = false

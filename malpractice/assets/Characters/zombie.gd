@@ -15,14 +15,21 @@ extends CharacterBody2D
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var health: int
+var health_bar: HealthBar
 var player: Node2D = null
 var can_attack: bool = true
 var knockback_velocity: Vector2 = Vector2.ZERO
 var is_attacking: bool = false
+const ANIM_DEATH := "Dead"  # must match the name in SpriteFrames exactly
+var is_dead: bool = false
 
 
 func _ready() -> void:
 	health = max_health
+	health_bar = HealthBar.new()
+	health_bar.offset = Vector2(70, -100)
+	add_child(health_bar)
+	health_bar.set_health(health, max_health)
 	add_to_group("enemy")
 	detection_area.body_entered.connect(_on_detection_area_body_entered)
 	detection_area.body_exited.connect(_on_detection_area_body_exited)
@@ -32,6 +39,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		if not is_on_floor():
+			velocity.y += gravity * delta
+		velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
+		move_and_slide()
+		return
 	if not is_on_floor():
 		velocity.y += gravity * delta
 
@@ -42,10 +55,8 @@ func _physics_process(delta: float) -> void:
 		if abs(dx) > stopping_distance:
 			desired_vx = sign(dx) * speed
 
-	velocity.x = lerp(velocity.x, desired_vx, accel * delta) + knockback_velocity.x
-	velocity.y += knockback_velocity.y
-	knockback_velocity = knockback_velocity.lerp(Vector2.ZERO, knockback_friction * delta)
-
+	velocity.x = lerp(velocity.x, desired_vx, accel * delta)
+	
 	move_and_slide()
 	if not is_attacking:
 		if desired_vx != 0.0:
@@ -57,17 +68,18 @@ func _physics_process(delta: float) -> void:
 	if can_attack and player != null and hitbox_area.overlaps_body(player):
 		_deal_damage(player)
 
-
 func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
-	if health <= 0:
+	if is_dead:
 		return
 
 	health = max(health - amount, 0)
-	knockback_velocity = knockback
-	_hit_flash()
+	health_bar.set_health(health, max_health)
 
 	if health <= 0:
-		queue_free()
+		_die()
+	else:
+		velocity = knockback
+		_hit_flash()
 
 
 func _hit_flash() -> void:
@@ -114,3 +126,30 @@ func _on_attack_timer_timeout() -> void:
 func _on_animation_finished() -> void:
 	if sprite.animation == "Attack1":
 		is_attacking = false
+
+func _die() -> void:
+	is_dead = true
+	can_attack = false
+	is_attacking = false
+	player = null
+	knockback_velocity = Vector2.ZERO
+
+	# Deferred because we're usually inside a physics callback when this runs.
+	# Layer 0 means the player's attacks can't hit the corpse anymore.
+	set_deferred("collision_layer", 0)
+	detection_area.set_deferred("monitoring", false)
+	hitbox_area.set_deferred("monitoring", false)
+
+	if sprite.sprite_frames.has_animation(ANIM_DEATH):
+		sprite.sprite_frames.set_animation_loop(ANIM_DEATH, false)
+		sprite.play(ANIM_DEATH)
+
+		# wait for it to finish, but never longer than 3 seconds
+		var waited := 0.0
+		while sprite.is_playing() and waited < 3.0:
+			await get_tree().process_frame
+			waited += get_process_delta_time()
+	else:
+		push_warning("Missing animation: " + ANIM_DEATH)
+
+	queue_free()
