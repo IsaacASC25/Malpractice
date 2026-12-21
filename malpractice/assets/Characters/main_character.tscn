@@ -20,6 +20,8 @@ frame = 7
 frame_progress = 0.23193279
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=367612349]
+light_mask = 3
+visibility_layer = 3
 position = Vector2(29, -19)
 shape = SubResource("CircleShape2D_mmisi")
 

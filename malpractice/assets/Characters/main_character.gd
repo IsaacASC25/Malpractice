@@ -44,17 +44,22 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("attack"):
+		sprite.sprite_frames.set_animation_loop("attack", false)
 	if sprite == null:
-		sprite = get_node_or_null("AnimatedSprite2D")
-	if sprite == null:
-		sprite = get_node_or_null("Main_Character_normal/AnimatedSprite2D")
-
+		sprite = find_child("Main_Character_normal", true, false) as AnimatedSprite2D
 	add_to_group("player")
 	health_changed.emit(health, MAX_HEALTH)
 
 	attack_area.monitoring = false
 	attack_area.body_entered.connect(_on_attack_area_body_entered)
 	attack_timer.timeout.connect(_on_attack_timer_timeout)
+	if sprite == null:
+		push_warning("Player sprite not found. Assign it in the Inspector.")
+	elif sprite.sprite_frames != null:
+		for a in ["walk", "jump", "attack", "dead"]:
+			if not sprite.sprite_frames.has_animation(a):
+				push_warning("Missing animation: " + a)
 
 
 func _physics_process(delta: float) -> void:
@@ -147,13 +152,16 @@ func _perform_attack(anim_name: String, dmg: int, kb: float, active_time: float)
 		_hit_target(body, dmg, kb)
 
 	await get_tree().create_timer(active_time).timeout
-	if is_instance_valid(self):
-		attack_area.monitoring = false
+	if not is_instance_valid(self):
+		return
+	attack_area.monitoring = false
 
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
-		await sprite.animation_finished
+	var waited := 0.0
+	while sprite != null and sprite.is_playing() and sprite.animation == anim_name and waited < 1.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
 
-	if is_instance_valid(self):
+	if is_instance_valid(self) and not is_dead:
 		is_action_locked = false
 
 
@@ -219,6 +227,19 @@ func _die() -> void:
 	is_dead = true
 	is_action_locked = true
 	died.emit()
+
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("dead"):
+		sprite.sprite_frames.set_animation_loop("dead", false)
+		sprite.play("dead")
+
+		# wait for it to finish, but never longer than 3 seconds
+		var waited := 0.0
+		while sprite.is_playing() and waited < 3.0:
+			await get_tree().process_frame
+			waited += get_process_delta_time()
+
+	if is_instance_valid(self):
+		get_tree().reload_current_scene()
 
 	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("dead"):
 		_play_anim("dead")

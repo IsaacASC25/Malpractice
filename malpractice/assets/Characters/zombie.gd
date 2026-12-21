@@ -10,13 +10,15 @@ extends CharacterBody2D
 
 @onready var detection_area: Area2D = $DetectionArea
 @onready var hitbox_area: Area2D = $HitboxArea
-@onready var attack_timer: Timer = $AttackCooldownTimer
+@onready var attack_timer: Timer = $AttackCooldown
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var health: int
 var player: Node2D = null
 var can_attack: bool = true
 var knockback_velocity: Vector2 = Vector2.ZERO
+var is_attacking: bool = false
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	detection_area.body_exited.connect(_on_detection_area_body_exited)
 	hitbox_area.body_entered.connect(_on_hitbox_area_body_entered)
 	attack_timer.timeout.connect(_on_attack_timer_timeout)
+	sprite.animation_finished.connect(_on_animation_finished)
 
 
 func _physics_process(delta: float) -> void:
@@ -44,6 +47,12 @@ func _physics_process(delta: float) -> void:
 	knockback_velocity = knockback_velocity.lerp(Vector2.ZERO, knockback_friction * delta)
 
 	move_and_slide()
+	if not is_attacking:
+		if desired_vx != 0.0:
+			sprite.flip_h = desired_vx < 0.0
+			sprite.play("Walk")
+		else:
+			sprite.play("Eating")
 
 	if can_attack and player != null and hitbox_area.overlaps_body(player):
 		_deal_damage(player)
@@ -74,6 +83,8 @@ func _deal_damage(target: Node2D) -> void:
 
 	can_attack = false
 	attack_timer.start()
+	is_attacking = true
+	sprite.play("Attack1")
 
 	if target.has_method("take_damage"):
 		var push_dir: Vector2 = (target.global_position - global_position).normalized()
@@ -82,6 +93,7 @@ func _deal_damage(target: Node2D) -> void:
 
 
 func _on_detection_area_body_entered(body: Node2D) -> void:
+	print("detected: ", body.name, " groups: ", body.get_groups())
 	if body.is_in_group("player"):
 		player = body
 
@@ -98,3 +110,7 @@ func _on_hitbox_area_body_entered(body: Node2D) -> void:
 
 func _on_attack_timer_timeout() -> void:
 	can_attack = true
+
+func _on_animation_finished() -> void:
+	if sprite.animation == "Attack1":
+		is_attacking = false

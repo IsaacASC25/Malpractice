@@ -159,7 +159,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_f7c58")
 }],
 "loop": 1,
-"name": &"Attack 1",
+"name": &"Attack1",
 "speed": 5.0
 }, {
 "frames": [{
@@ -176,7 +176,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_c3n8f")
 }],
 "loop": 1,
-"name": &"Attack 2",
+"name": &"Attack2",
 "speed": 5.0
 }, {
 "frames": [{
@@ -280,7 +280,7 @@ radius = 51.8
 radius = 568.00354
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4tx7j"]
-radius = 56.008926
+radius = 93.26307
 
 [node name="Zombie" type="CharacterBody2D" unique_id=1114085939]
 script = ExtResource("1_72sak")
@@ -289,29 +289,29 @@ script = ExtResource("1_72sak")
 position = Vector2(117, -117)
 scale = Vector2(2.6510417, 2.3802083)
 sprite_frames = SubResource("SpriteFrames_mmisi")
-animation = &"Dead"
-frame = 3
-frame_progress = 0.16558954
+animation = &"Attack1"
+frame_progress = 0.8379111
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1458635850]
-position = Vector2(123, -54)
+position = Vector2(110, -41)
 shape = SubResource("CircleShape2D_mmisi")
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=1189020416]
-collision_layer = 2
-collision_mask = 2
+visible = false
+collision_layer = 3
+collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1909586204]
 position = Vector2(127, -52)
 shape = SubResource("CircleShape2D_cyjui")
 
-[node name="Hitbox Area" type="Area2D" parent="." unique_id=220386162]
+[node name="HitboxArea" type="Area2D" parent="." unique_id=220386162]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox Area" unique_id=634296903]
-position = Vector2(166, -56)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxArea" unique_id=634296903]
+position = Vector2(107, -43)
 shape = SubResource("CircleShape2D_4tx7j")
 
-[node name="Timer" type="Timer" parent="." unique_id=1199602562]
+[node name="AttackCooldown" type="Timer" parent="." unique_id=1199602562]
 one_shot = true
 
 [connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
