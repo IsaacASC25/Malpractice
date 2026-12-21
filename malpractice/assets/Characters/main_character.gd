@@ -24,6 +24,11 @@ const MAX_HEALTH = 100
 const INVINCIBILITY_DURATION = 0.5
 const KNOCKBACK_FRICTION = 14.0
 
+# ---- Interaction / Teleport ----
+const INTERACT_POSITION := Vector2(4180.0, 0.0)
+const INTERACT_DESTINATION := Vector2(6100.0, 0.0)
+const INTERACT_RANGE := 120.0
+
 @export var sprite: AnimatedSprite2D
 
 @onready var attack_area: Area2D = $AttackArea
@@ -43,12 +48,16 @@ var is_invincible: bool = false
 var is_dead: bool = false
 var knockback_velocity: Vector2 = Vector2.ZERO
 
+var interact_prompt: Label
+var can_interact: bool = false
+
 
 func _ready() -> void:
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("attack"):
-		sprite.sprite_frames.set_animation_loop("attack", false)
 	if sprite == null:
 		sprite = find_child("Main_Character_normal", true, false) as AnimatedSprite2D
+
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("attack"):
+		sprite.sprite_frames.set_animation_loop("attack", false)
 	add_to_group("player")
 	health_bar = HealthBar.new()
 	health_bar.offset = Vector2(-20, -100)
@@ -66,6 +75,14 @@ func _ready() -> void:
 		for a in ["walk", "jump", "attack", "dead"]:
 			if not sprite.sprite_frames.has_animation(a):
 				push_warning("Missing animation: " + a)
+
+	# ---- Create the interaction popup label ----
+	interact_prompt = Label.new()
+	interact_prompt.text = "Press E to interact"
+	interact_prompt.top_level = true          # lives in world space, not parented to player transform
+	interact_prompt.position = INTERACT_POSITION - Vector2(60, 30)
+	interact_prompt.visible = false
+	add_child(interact_prompt)
 
 
 func _physics_process(delta: float) -> void:
@@ -95,10 +112,10 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_pressed("run"):
 		move_speed = RUN_SPEED
 
-	if direction and not is_action_locked:
+	if direction != 0.0 and not is_action_locked:
 		velocity.x = direction * move_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0, move_speed)
+		velocity.x = 0.0
 
 	# Apply knockback and decay it smoothly
 	velocity += knockback_velocity
@@ -118,7 +135,33 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_just_pressed("ultimate") and can_use_ultimate:
 			_trigger_ultimate()
 
+	# ---- Interaction handling ----
+	_handle_interaction()
+
 	_update_animation(direction)
+
+
+func _handle_interaction() -> void:
+	if interact_prompt == null:
+		return
+
+	var distance := global_position.distance_to(INTERACT_POSITION)
+	can_interact = distance <= INTERACT_RANGE and not is_dead
+
+	interact_prompt.visible = can_interact
+
+	if can_interact and Input.is_action_just_pressed("interact"):
+		_teleport_to_destination()
+
+
+func _teleport_to_destination() -> void:
+	global_position = INTERACT_DESTINATION
+	velocity = Vector2.ZERO
+	knockback_velocity = Vector2.ZERO
+	# snap the camera without any weird interpolation if you have smoothing
+	var cam := get_node_or_null("Camera2D")
+	if cam != null:
+		cam.reset_smoothing()
 
 
 func _set_facing(dir: float) -> void:
@@ -175,13 +218,18 @@ func _update_animation(direction: float) -> void:
 	if is_action_locked or is_dead or sprite == null or sprite.sprite_frames == null:
 		return
 
-	if not is_on_floor() and abs(velocity.y) > 10.0:
-		_play_anim("jump")
+	if not is_on_floor():
+		if abs(velocity.y) > 10.0:
+			_play_anim("jump")
+
 	elif abs(direction) > 0.05:
 		_play_anim("walk")
+
 	else:
-		if sprite.animation == "walk":
-			sprite.pause()
+		if sprite.sprite_frames.has_animation("idle"):
+			_play_anim("idle")
+		else:
+			sprite.stop()
 			sprite.frame = 0
 
 
@@ -238,18 +286,10 @@ func _die() -> void:
 		sprite.sprite_frames.set_animation_loop("dead", false)
 		sprite.play("dead")
 
-		# wait for it to finish, but never longer than 3 seconds
 		var waited := 0.0
 		while sprite.is_playing() and waited < 3.0:
 			await get_tree().process_frame
 			waited += get_process_delta_time()
-
-	if is_instance_valid(self):
-		get_tree().reload_current_scene()
-
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("dead"):
-		_play_anim("dead")
-		await sprite.animation_finished
 
 	if is_instance_valid(self):
 		get_tree().reload_current_scene()
