@@ -6,7 +6,8 @@ extends Node2D
 	Vector2(3650.0, 0.0),
 	Vector2(6400.0, 0.0),
 	Vector2(8000.0, 0.0),
-	Vector2(9390.0, 0.0) 
+	Vector2(9390.0, 0.0),
+	Vector2(10630.0, 0.0) 
 ]
 
 @export var barrier_width: float = 16.0

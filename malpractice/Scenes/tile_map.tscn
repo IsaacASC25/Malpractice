@@ -4255,7 +4255,7 @@ layer_0/tile_data = PackedInt32Array(0, 0, 0, 65536, 0, 1, 131072, 0, 2, 196608,
 
 [node name="Main Character" parent="." unique_id=1205962986 groups=["player"] instance=ExtResource("2_1br53")]
 z_index = 10
-position = Vector2(6100, 0)
+position = Vector2(400, 0)
 collision_layer = 3
 collision_mask = 3
 

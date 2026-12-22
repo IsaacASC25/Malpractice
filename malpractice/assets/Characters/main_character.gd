@@ -30,9 +30,12 @@ const RUN_ANIM_FPS_BONUS := 8.0
 # ---- Interaction / Teleport ----
 const INTERACT_POSITION := Vector2(3500.0, 0.0)
 const INTERACT_DESTINATION := Vector2(6450.0, 0.0)
-const INTERACT_POSITION_2 := Vector2(7950.0, 0.0)
+const INTERACT_POSITION_2 := Vector2(7850.0, 0.0)
 const INTERACT_DESTINATION_2 := Vector2(9400.0, 0.0)
+const INTERACT_POSITION_3 := Vector2(10615.0, 0.0)
 const INTERACT_RANGE := 120.0
+
+const TO_BE_CONTINUED_HOLD := 3.0
 
 @export var sprite: AnimatedSprite2D
 
@@ -55,6 +58,14 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 
 var interact_prompt: Label
 var can_interact: bool = false
+
+var _active_interact_position: Vector2 = Vector2.ZERO
+var _active_interact_destination: Vector2 = Vector2.ZERO
+
+var _to_be_continued_layer: CanvasLayer
+var _to_be_continued_root: Control
+var _to_be_continued_label: Label
+var _to_be_continued_shown: bool = false
 
 var _anim_lookup: Dictionary = {}
 var _base_walk_fps: float = 10.0
@@ -103,6 +114,36 @@ func _ready() -> void:
 	interact_prompt.position = INTERACT_POSITION - Vector2(60, 30)
 	interact_prompt.visible = false
 	add_child(interact_prompt)
+
+	# ---- To be continued overlay ----
+	_to_be_continued_layer = CanvasLayer.new()
+	_to_be_continued_layer.layer = 100
+	add_child(_to_be_continued_layer)
+
+	_to_be_continued_root = Control.new()
+	_to_be_continued_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_to_be_continued_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_to_be_continued_root.modulate.a = 0.0
+	_to_be_continued_root.visible = false
+	_to_be_continued_layer.add_child(_to_be_continued_root)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.65)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_to_be_continued_root.add_child(dim)
+
+	_to_be_continued_label = Label.new()
+	_to_be_continued_label.text = "To be continued..."
+	_to_be_continued_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_to_be_continued_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_to_be_continued_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_to_be_continued_label.add_theme_font_size_override("font_size", 72)
+	_to_be_continued_label.add_theme_color_override("font_color", Color.WHITE)
+	_to_be_continued_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_to_be_continued_label.add_theme_constant_override("outline_size", 12)
+	_to_be_continued_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_to_be_continued_root.add_child(_to_be_continued_label)
 
 
 func _build_anim_lookup() -> void:
@@ -153,7 +194,7 @@ func _physics_process(delta: float) -> void:
 
 	# Get left/right input
 	var direction := Input.get_axis("move_left", "move_right")
-	if direction != 0.0:
+	if direction != 0.0 and not is_action_locked:
 		_set_facing(sign(direction))
 
 	# Choose speed based on crouch / run / walk
@@ -164,7 +205,7 @@ func _physics_process(delta: float) -> void:
 		move_speed = RUN_SPEED
 
 	# Allow horizontal movement while punching/attacking
-	if direction != 0.0:
+	if direction != 0.0 and not is_action_locked:
 		velocity.x = direction * move_speed
 	else:
 		velocity.x = 0.0
@@ -197,22 +238,78 @@ func _handle_interaction() -> void:
 	if interact_prompt == null:
 		return
 
-	var distance := global_position.distance_to(INTERACT_POSITION)
-	can_interact = distance <= INTERACT_RANGE and not is_dead
+	var dist1 := global_position.distance_to(INTERACT_POSITION)
+	var dist2 := global_position.distance_to(INTERACT_POSITION_2)
+	var dist3 := global_position.distance_to(INTERACT_POSITION_3)
+
+	can_interact = false
+	var best_dist := INF
+
+	if not is_dead and not is_action_locked:
+		if dist1 <= INTERACT_RANGE and dist1 < best_dist:
+			best_dist = dist1
+			can_interact = true
+			_active_interact_position = INTERACT_POSITION
+			_active_interact_destination = INTERACT_DESTINATION
+		if dist2 <= INTERACT_RANGE and dist2 < best_dist:
+			best_dist = dist2
+			can_interact = true
+			_active_interact_position = INTERACT_POSITION_2
+			_active_interact_destination = INTERACT_DESTINATION_2
+		if dist3 <= INTERACT_RANGE and dist3 < best_dist and not _to_be_continued_shown:
+			best_dist = dist3
+			can_interact = true
+			_active_interact_position = INTERACT_POSITION_3
 
 	interact_prompt.visible = can_interact
+	if can_interact:
+		interact_prompt.position = _active_interact_position - Vector2(60, 30)
 
 	if can_interact and Input.is_action_just_pressed("interact"):
-		_teleport_to_destination()
+		if _active_interact_position == INTERACT_POSITION_3:
+			_show_to_be_continued()
+		else:
+			_teleport_to_destination()
 
 
 func _teleport_to_destination() -> void:
-	global_position = INTERACT_DESTINATION
+	global_position = _active_interact_destination
 	velocity = Vector2.ZERO
 	knockback_velocity = Vector2.ZERO
 	var cam := get_node_or_null("Camera2D")
 	if cam != null:
 		cam.reset_smoothing()
+
+
+func _show_to_be_continued() -> void:
+	if _to_be_continued_shown or _to_be_continued_root == null:
+		return
+
+	_to_be_continued_shown = true
+	is_action_locked = true
+	velocity = Vector2.ZERO
+	knockback_velocity = Vector2.ZERO
+
+	if interact_prompt != null:
+		interact_prompt.visible = false
+
+	_to_be_continued_root.visible = true
+	var tween := create_tween()
+	tween.tween_property(_to_be_continued_root, "modulate:a", 1.0, 1.0)
+	await tween.finished
+
+	await get_tree().create_timer(TO_BE_CONTINUED_HOLD, true).timeout
+
+	_return_to_title_screen()
+
+
+func _return_to_title_screen() -> void:
+	# Same effect as GameUI's "TITLE SCREEN" button:
+	# reload the scene with the title screen showing.
+	Engine.set_meta("skip_title", false)
+	Engine.set_meta("skip_cutscene", false)
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _set_facing(dir: float) -> void:

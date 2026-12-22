@@ -183,7 +183,7 @@ size = Vector2(147.75, 141)
 size = Vector2(939.75, 603)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5txbk"]
-size = Vector2(193, 131)
+size = Vector2(201.5, 179)
 
 [node name="OrcShamon" type="CharacterBody2D" unique_id=499694183]
 script = ExtResource("1_siaje")
@@ -207,7 +207,7 @@ shape = SubResource("RectangleShape2D_4tfql")
 [node name="HitboxArea" type="Area2D" parent="." unique_id=320494349]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxArea" unique_id=1630509593]
-position = Vector2(7, 1)
+position = Vector2(5, -2)
 shape = SubResource("RectangleShape2D_5txbk")
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=303275163]

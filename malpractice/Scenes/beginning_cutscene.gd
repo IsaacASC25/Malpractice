@@ -31,7 +31,7 @@ var beats: Array = [
 	{
 		"name": "Running with arm",
 		"files": ["Running with arm.png"],
-		"context": "They should have left him in the dark. He tears through his captors.",
+		"context": "They should have left him in the dark. He tears through his restraints.",
 		"hold": 4.2
 	},
 	{
