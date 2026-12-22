@@ -4255,12 +4255,24 @@ layer_0/tile_data = PackedInt32Array(0, 0, 0, 65536, 0, 1, 131072, 0, 2, 196608,
 
 [node name="Main Character" parent="." unique_id=1205962986 groups=["player"] instance=ExtResource("2_1br53")]
 z_index = 10
-position = Vector2(400, -124)
+position = Vector2(377, -42)
 collision_layer = 3
 collision_mask = 3
 
+[node name="Main_Character_normal" parent="Main Character" index="0" unique_id=976888572]
+position = Vector2(-9.000004, -11.999999)
+
+[node name="CollisionShape2D" parent="Main Character" index="1" unique_id=367612349]
+position = Vector2(4, -24)
+
+[node name="AttackArea" parent="Main Character" index="2" unique_id=796141647]
+position = Vector2(7, -21)
+
+[node name="CollisionShape2D" parent="Main Character/AttackArea" index="0" unique_id=1926954882]
+position = Vector2(56, -5)
+
 [node name="Camera2D" type="Camera2D" parent="Main Character" unique_id=1416259897]
-position = Vector2(18, -15)
+position = Vector2(9, -21)
 zoom = Vector2(1.5, 1.5)
 
 [node name="Zombie" parent="." unique_id=1114085939 instance=ExtResource("3_drmie")]

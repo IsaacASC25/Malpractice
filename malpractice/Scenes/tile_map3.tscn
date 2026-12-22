@@ -1,0 +1,4 @@
+[gd_scene format=3 uid="uid://dv2fluq44f7vy"]
+
+[node name="TileMap" type="TileMap" unique_id=1387954851]
+format = 2
