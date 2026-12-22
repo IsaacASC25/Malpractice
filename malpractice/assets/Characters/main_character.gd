@@ -30,6 +30,8 @@ const RUN_ANIM_FPS_BONUS := 8.0
 # ---- Interaction / Teleport ----
 const INTERACT_POSITION := Vector2(3500.0, 0.0)
 const INTERACT_DESTINATION := Vector2(6450.0, 0.0)
+const INTERACT_POSITION_2 := Vector2(7950.0, 0.0)
+const INTERACT_DESTINATION_2 := Vector2(9400.0, 0.0)
 const INTERACT_RANGE := 120.0
 
 @export var sprite: AnimatedSprite2D
