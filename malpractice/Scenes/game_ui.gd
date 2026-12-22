@@ -156,6 +156,10 @@ func _make_button(label_text: String) -> Button:
 
 
 func _on_play_pressed() -> void:
+	# Starting a fresh game from the title screen resets dead enemies
+	Engine.set_meta("dead_enemies", {})
+	Engine.set_meta("preserve_dead_enemies", false)
+
 	title_root.visible = false
 	credits_root.visible = false
 
@@ -185,11 +189,14 @@ func show_death_screen() -> void:
 func _on_respawn_pressed() -> void:
 	Engine.set_meta("skip_title", true)
 	Engine.set_meta("skip_cutscene", true)
+	Engine.set_meta("preserve_dead_enemies", true)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _on_title_screen_pressed() -> void:
 	Engine.set_meta("skip_title", false)
+	Engine.set_meta("dead_enemies", {})
+	Engine.set_meta("preserve_dead_enemies", false)
 	get_tree().paused = false
 	get_tree().reload_current_scene()

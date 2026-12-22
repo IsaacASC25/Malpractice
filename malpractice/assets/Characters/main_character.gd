@@ -145,6 +145,8 @@ func _ready() -> void:
 	_to_be_continued_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_to_be_continued_root.add_child(_to_be_continued_label)
 
+	_cleanup_dead_enemies()
+
 
 func _build_anim_lookup() -> void:
 	_anim_lookup.clear()
@@ -308,8 +310,65 @@ func _return_to_title_screen() -> void:
 	# reload the scene with the title screen showing.
 	Engine.set_meta("skip_title", false)
 	Engine.set_meta("skip_cutscene", false)
+	Engine.set_meta("dead_enemies", {})
+	Engine.set_meta("preserve_dead_enemies", false)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+# ---- Persistent dead enemies across Respawn ----
+func _get_enemy_id(enemy: Node) -> String:
+	if enemy.has_meta("enemy_id"):
+		return str(enemy.get_meta("enemy_id"))
+	return str(enemy.get_path())
+
+
+func _mark_enemy_dead(enemy: Node) -> void:
+	if not is_instance_valid(enemy):
+		return
+	var dead_enemies: Dictionary = Engine.get_meta("dead_enemies", {})
+	dead_enemies[_get_enemy_id(enemy)] = true
+	Engine.set_meta("dead_enemies", dead_enemies)
+
+
+func _is_enemy_dead(enemy: Node) -> bool:
+	if not is_instance_valid(enemy):
+		return true
+	if enemy.get("is_dead") == true:
+		return true
+	var h = enemy.get("health")
+	if h == null:
+		h = enemy.get("hp")
+	if h != null and int(h) <= 0:
+		return true
+	return false
+
+
+func _watch_enemy_death(enemy: Node) -> void:
+	if enemy.has_meta("_death_watched"):
+		return
+	enemy.set_meta("_death_watched", true)
+	enemy.tree_exiting.connect(func() -> void:
+		if _is_enemy_dead(enemy):
+			_mark_enemy_dead(enemy)
+	)
+
+
+func _cleanup_dead_enemies() -> void:
+	if not Engine.get_meta("preserve_dead_enemies", false):
+		return
+	Engine.set_meta("preserve_dead_enemies", false)
+
+	var dead_enemies: Dictionary = Engine.get_meta("dead_enemies", {})
+	if dead_enemies.is_empty():
+		return
+
+	await get_tree().process_frame
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(node):
+			continue
+		if dead_enemies.get(_get_enemy_id(node), false):
+			node.queue_free()
 
 
 func _set_facing(dir: float) -> void:
@@ -416,6 +475,10 @@ func _hit_target(target: Node2D, dmg: int = ATTACK_DAMAGE, kb: float = ATTACK_KN
 	if target.is_in_group("enemy") and target.has_method("take_damage"):
 		var push_dir := Vector2(facing_dir, -0.25).normalized()
 		target.take_damage(dmg, push_dir * kb)
+		if _is_enemy_dead(target) or target.is_queued_for_deletion():
+			_mark_enemy_dead(target)
+		else:
+			_watch_enemy_death(target)
 
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
