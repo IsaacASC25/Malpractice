@@ -28,8 +28,8 @@ const KNOCKBACK_FRICTION = 14.0
 const RUN_ANIM_FPS_BONUS := 8.0
 
 # ---- Interaction / Teleport ----
-const INTERACT_POSITION := Vector2(4180.0, 0.0)
-const INTERACT_DESTINATION := Vector2(6100.0, 0.0)
+const INTERACT_POSITION := Vector2(3500.0, 0.0)
+const INTERACT_DESTINATION := Vector2(6450.0, 0.0)
 const INTERACT_RANGE := 120.0
 
 @export var sprite: AnimatedSprite2D
@@ -358,15 +358,25 @@ func _die() -> void:
 	if sprite != null:
 		sprite.speed_scale = 1.0
 
-	var dead_anim := _resolve_anim("dead")
-	if sprite != null and sprite.sprite_frames != null and dead_anim != "":
-		sprite.sprite_frames.set_animation_loop(dead_anim, false)
-		sprite.play(dead_anim)
+	if sprite != null and sprite.sprite_frames != null:
+		var dead_anim := "dead"
+		if not sprite.sprite_frames.has_animation(dead_anim):
+			for a in sprite.sprite_frames.get_animation_names():
+				if a.to_lower().begins_with("dead"):
+					dead_anim = a
+					break
+		if sprite.sprite_frames.has_animation(dead_anim):
+			sprite.sprite_frames.set_animation_loop(dead_anim, false)
+			sprite.play(dead_anim)
 
-		var waited := 0.0
-		while sprite.is_playing() and waited < 3.0:
-			await get_tree().process_frame
-			waited += get_process_delta_time()
+			var waited := 0.0
+			while sprite.is_playing() and waited < 1.2:
+				await get_tree().process_frame
+				waited += get_process_delta_time()
 
 	if is_instance_valid(self):
-		get_tree().reload_current_scene()
+		var ui := get_tree().get_first_node_in_group("game_ui")
+		if ui != null and ui.has_method("show_death_screen"):
+			ui.show_death_screen()
+		else:
+			get_tree().reload_current_scene()
