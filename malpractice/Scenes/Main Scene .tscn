@@ -5,12 +5,13 @@
 [ext_resource type="Script" uid="uid://ge6mcrfaa75o" path="res://Scenes/beginning_cutscene.gd" id="3_hmtus"]
 [ext_resource type="Script" uid="uid://bqjfisc0x4h8k" path="res://Scenes/game_ui.gd" id="4_u4b80"]
 [ext_resource type="Script" uid="uid://j1l12mjitpn3" path="res://Scenes/invisible_barrier.gd" id="5_0jkut"]
+[ext_resource type="PackedScene" uid="uid://dv2fluq44f7vy" path="res://Scenes/tile_map3.tscn" id="6_xqr0p"]
 
 [node name="Node2D" type="Node2D" unique_id=1047753538]
 
 [node name="Lab" parent="." unique_id=1935859752 instance=ExtResource("1_m3qvt")]
 
-[node name="TileMap" parent="." unique_id=1043018367 instance=ExtResource("2_bcg6w")]
+[node name="Hospital" parent="." unique_id=1043018367 instance=ExtResource("2_bcg6w")]
 position = Vector2(6000, 0)
 
 [node name="Beginning Cutscene2" type="CanvasLayer" parent="." unique_id=1476441631]
@@ -21,3 +22,6 @@ script = ExtResource("4_u4b80")
 
 [node name="Invisible Barrier" type="Node2D" parent="." unique_id=8820275]
 script = ExtResource("5_0jkut")
+
+[node name="Hallway" parent="." unique_id=1387954851 instance=ExtResource("6_xqr0p")]
+position = Vector2(300, 0)
