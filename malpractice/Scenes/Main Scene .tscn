@@ -24,4 +24,4 @@ script = ExtResource("4_u4b80")
 script = ExtResource("5_0jkut")
 
 [node name="Hallway" parent="." unique_id=1387954851 instance=ExtResource("6_xqr0p")]
-position = Vector2(300, 0)
+position = Vector2(9000, 0)

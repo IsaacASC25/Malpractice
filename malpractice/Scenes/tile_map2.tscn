@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bcn3y3vai0vnf"]
 
-[ext_resource type="Texture2D" uid="uid://bosh5pxm0w3kt" path="res://assets/Background/Gemini_Generated_Image_v24o8gv24o8gv24o.jpeg" id="1_8n8jq"]
+[ext_resource type="Texture2D" path="res://assets/Background/Gemini_Generated_Image_v24o8gv24o8gv24o.jpeg" id="1_8n8jq"]
 [ext_resource type="PackedScene" uid="uid://b6okf65hcwpky" path="res://assets/Characters/minator.tscn" id="2_ji4w5"]
 [ext_resource type="PackedScene" uid="uid://oqjp1gg6rpm0" path="res://assets/Characters/orc_shamon.tscn" id="3_xfnab"]
 
